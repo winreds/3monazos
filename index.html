@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+<title>3 Monazos CR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06030f;--bg2:#0d0820;--card:#110c22;--border:rgba(168,85,247,.14);--border2:rgba(168,85,247,.28);
+  --purple:#a855f7;--purple2:#c084fc;--pink:#f472b6;--gold:#fbbf24;--green:#34d399;--red:#f87171;--blue:#60a5fa;
+  --muted:#4a3a6a;--text:#f0e8ff;--text2:#8b6db5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 0%,rgba(168,85,247,.08),transparent),radial-gradient(ellipse 40% 60% at 80% 80%,rgba(244,114,182,.04),transparent);pointer-events:none;z-index:0}
+
+/* LOGIN */
+#loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;position:relative;z-index:10}
+.login-box{background:var(--card);border:1px solid var(--border2);border-radius:24px;padding:48px 40px;width:360px;box-shadow:0 0 80px rgba(168,85,247,.08)}
+.login-logo{font-family:'Russo One',sans-serif;font-size:32px;letter-spacing:3px;color:var(--text);line-height:1.1;margin-bottom:6px}
+.login-logo span{color:var(--purple)}
+.login-sub{font-size:9px;letter-spacing:3px;color:var(--text2);margin-bottom:32px}
+.login-label{font-size:9px;letter-spacing:3px;color:var(--text2);display:block;margin-bottom:6px;margin-top:18px}
+.login-input{width:100%;background:rgba(168,85,247,.06);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Space Mono',monospace;font-size:13px;outline:none;transition:border .2s}
+.login-input:focus{border-color:var(--purple)}
+.login-btn{width:100%;margin-top:24px;background:var(--purple);border:none;border-radius:10px;padding:14px;font-family:'Russo One',sans-serif;font-size:18px;letter-spacing:3px;color:#fff;cursor:pointer;transition:all .2s}
+.login-btn:hover{background:var(--purple2);transform:translateY(-1px)}
+.login-err{color:var(--red);font-size:10px;letter-spacing:2px;margin-top:10px;display:none}
+.show-pass{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text2);cursor:pointer;font-family:'Space Mono',monospace;font-size:10px}
+
+/* APP */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:rgba(6,3,15,.9);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100}
+.app-title{font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:3px}
+.app-title span{color:var(--purple)}
+.app-v{font-size:8px;color:var(--text2);letter-spacing:1px;margin-left:8px}
+.topbar-r{display:flex;align-items:center;gap:12px}
+.user-pill{font-size:9px;letter-spacing:2px;padding:5px 12px;border-radius:20px;background:rgba(168,85,247,.12);border:1px solid var(--border2);color:var(--purple)}
+.logout-btn{font-size:9px;letter-spacing:2px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text2);background:none;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--purple);color:var(--purple)}
+.nav-tabs{display:flex;gap:2px;padding:12px 18px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:8px 14px 10px;font-size:9px;letter-spacing:2px;font-family:'Space Mono',monospace;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none;text-transform:uppercase}
+.nav-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.nav-tab:hover{color:var(--text)}
+.content{padding:20px;max-width:920px;margin:0 auto}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.admin-only{display:none}
+
+/* TYPOGRAPHY */
+.sec-hdr{margin-bottom:20px}
+.sec-hdr h2{font-family:'Russo One',sans-serif;font-size:26px;letter-spacing:3px;color:var(--text)}
+.sec-hdr p{font-size:9px;letter-spacing:2px;color:var(--text2);margin-top:4px}
+.box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.box-title{font-size:10px;letter-spacing:3px;color:var(--purple);font-family:'Space Mono',monospace;font-weight:700;margin-bottom:4px}
+.box-sub{font-size:9px;letter-spacing:1px;color:var(--text2);margin-bottom:14px}
+
+/* STAT STRIP */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:600px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px;text-align:center}
+.sc-p{border-color:rgba(168,85,247,.35)}
+.sc-pk{border-color:rgba(244,114,182,.35)}
+.sc-g{border-color:rgba(52,211,153,.35)}
+.sc-b{border-color:rgba(96,165,250,.35)}
+.sv{font-family:'Russo One',sans-serif;font-size:28px;letter-spacing:2px;line-height:1}
+.sc-p .sv{color:var(--purple)}
+.sc-pk .sv{color:var(--pink)}
+.sc-g .sv{color:var(--green)}
+.sc-b .sv{color:var(--blue)}
+.sl{font-size:8px;letter-spacing:2px;color:var(--text2);margin-top:4px}
+
+/* MONAZO CHIP — 3-digit display */
+.mchip{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:10px;background:rgba(168,85,247,.08);border:1px solid var(--border2);font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:1px;color:var(--text);margin:3px;transition:all .3s;flex-shrink:0}
+.mchip.hot{border-color:rgba(168,85,247,.6);background:rgba(168,85,247,.18);color:var(--purple);box-shadow:0 0 12px rgba(168,85,247,.2)}
+.mchip.warm{border-color:rgba(244,114,182,.5);background:rgba(244,114,182,.1);color:var(--pink)}
+.mchip.cold{border-color:rgba(74,58,106,.4);color:var(--muted)}
+.mchip.personal{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.1);color:var(--gold);box-shadow:0 0 10px rgba(251,191,36,.15)}
+.mchip.corazon{border-color:rgba(244,114,182,.7);background:rgba(244,114,182,.15);color:var(--pink);box-shadow:0 0 12px rgba(244,114,182,.2)}
+.mchip.hit{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.15);color:var(--green)}
+.mchip.miss{border-color:rgba(74,58,106,.3);color:var(--muted)}
+.mchip.pending{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06);color:var(--gold)}
+.mchip.sm{width:40px;height:40px;font-size:14px}
+
+/* DRAW CARD */
+.draw-card{background:rgba(13,8,32,.6);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.draw-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.draw-date{font-size:11px;letter-spacing:2px;color:var(--text)}
+.sorteo-badge{font-size:8px;letter-spacing:2px;padding:3px 9px;border-radius:10px}
+.sb-med{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:var(--blue)}
+.sb-tar{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);color:var(--purple)}
+.sb-noc{background:rgba(244,114,182,.08);border:1px solid rgba(244,114,182,.2);color:var(--pink)}
+
+/* RANKING */
+.rank-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(17,12,34,.8)}
+.rank-freq{font-family:'Russo One',sans-serif;font-size:18px;width:32px;text-align:center;flex-shrink:0;color:var(--purple)}
+.rank-bar-track{height:4px;background:rgba(168,85,247,.1);border-radius:2px;overflow:hidden;width:60px}
+.rank-bar-fill{height:100%;border-radius:2px;background:var(--purple);transition:width 1s ease}
+
+/* DIGIT BAR */
+.dbar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.dbar-lbl{font-family:'Russo One',sans-serif;font-size:15px;width:24px;color:var(--text2);text-align:right;flex-shrink:0}
+.dbar-track{flex:1;height:18px;background:rgba(168,85,247,.06);border-radius:4px;overflow:hidden}
+.dbar-fill{height:100%;background:linear-gradient(90deg,rgba(168,85,247,.5),rgba(168,85,247,.85));border-radius:4px;display:flex;align-items:center;padding-right:6px;justify-content:flex-end;font-size:9px;color:rgba(255,255,255,.8);transition:width 1s ease;min-width:0}
+.dbar-count{font-family:'Russo One',sans-serif;font-size:14px;color:var(--text2);width:28px;text-align:right;flex-shrink:0}
+
+/* CORAZONADA */
+.cor-card{background:var(--card);border:1px solid rgba(244,114,182,.25);border-radius:14px;padding:16px;margin-bottom:12px}
+.cor-name{font-size:11px;letter-spacing:2px;color:var(--text);margin-bottom:4px}
+.cor-fecha{font-size:9px;letter-spacing:1px;color:var(--text2);margin-bottom:10px}
+.cor-nums{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cor-reason{font-size:9px;color:var(--text2);letter-spacing:1px;line-height:1.6}
+.cor-hit{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:6px 10px;font-size:9px;color:var(--green);letter-spacing:1px;margin-top:6px}
+
+/* PREDICCIONES */
+.pred-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.pred-card.acierto{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.03)}
+.pred-card.fallo{border-color:rgba(248,113,113,.2)}
+.pred-card.pendiente{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.02)}
+.pred-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.pred-status{font-size:8px;letter-spacing:2px;padding:3px 10px;border-radius:10px;font-weight:700}
+.pred-status.acierto{background:rgba(52,211,153,.2);color:var(--green)}
+.pred-status.fallo{background:rgba(248,113,113,.15);color:#f87171}
+.pred-status.pendiente{background:rgba(251,191,36,.15);color:var(--gold)}
+.pred-nums{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pred-nota{font-size:9px;color:var(--text2);letter-spacing:1px;line-height:1.5}
+.score-strip-p{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.scp{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+
+/* FORM */
+.fi{background:rgba(168,85,247,.05);border:1px solid var(--border2);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Space Mono',monospace;font-size:11px;outline:none;cursor:pointer}
+.fi:focus{border-color:var(--purple)}
+.fi-big{width:64px;text-align:center;font-family:'Russo One',sans-serif;font-size:20px;letter-spacing:2px;padding:10px 6px}
+.fi-big:focus{border-color:var(--purple)}
+.fl{font-size:9px;letter-spacing:2px;color:var(--text2);display:block;margin-bottom:5px}
+.frow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.btn-p{background:var(--purple);border:none;border-radius:9px;padding:10px 20px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;color:#fff;cursor:pointer;transition:all .2s}
+.btn-p:hover{background:var(--purple2)}
+.btn-sec{background:rgba(168,85,247,.1);color:var(--purple);border:1px solid rgba(168,85,247,.3);border-radius:9px;padding:7px 14px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .2s}
+.btn-sec:hover{background:rgba(168,85,247,.2)}
+.btn-del{background:none;border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:6px 12px;color:#f87171;font-size:9px;cursor:pointer;letter-spacing:1px}
+
+/* PATTERN TAG */
+.ptag{display:inline-block;padding:4px 10px;border-radius:6px;font-size:10px;letter-spacing:1px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.25);color:var(--purple);margin:3px;font-family:'Russo One',sans-serif}
+.ptag.hot2{background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.3);color:var(--pink)}
+
+/* QUICK BTNS */
+.qb{background:rgba(168,85,247,.07);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:9px;letter-spacing:1px;color:var(--text2);cursor:pointer;transition:all .2s;font-family:'Space Mono',monospace;white-space:nowrap}
+.qb:hover{background:rgba(168,85,247,.15);color:var(--purple);border-color:var(--purple)}
+.quick-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+
+/* AGENT */
+.agent-win{background:rgba(6,3,15,.8);border:1px solid var(--border);border-radius:14px;padding:16px;min-height:180px;max-height:400px;overflow-y:auto;margin-bottom:12px}
+.msg{margin-bottom:12px}
+.msg-lbl{font-size:8px;letter-spacing:3px;color:var(--text2);margin-bottom:4px}
+.msg.agent .msg-lbl{color:var(--purple)}
+.msg.user{text-align:right}
+.msg-bubble{display:inline-block;max-width:88%;padding:10px 14px;border-radius:12px;font-size:11px;line-height:1.7;white-space:pre-wrap;text-align:left}
+.msg.agent .msg-bubble{background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.15);color:var(--text)}
+.msg.user .msg-bubble{background:rgba(168,85,247,.13);border:1px solid rgba(168,85,247,.25);color:var(--text)}
+.agent-row{display:flex;gap:10px}
+.agent-inp{flex:1;background:rgba(168,85,247,.04);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'Space Mono',monospace;font-size:11px;outline:none;resize:none}
+.agent-inp:focus{border-color:var(--purple)}
+.send-btn{background:var(--purple);border:none;border-radius:12px;padding:0 20px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;color:#fff;cursor:pointer;transition:all .2s}
+.send-btn:hover{background:var(--purple2)}
+.typing{display:none;align-items:center;gap:8px;padding:8px 16px;margin-bottom:8px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--purple);display:inline-block;animation:bop .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bop{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo"><span>3</span> MONAZOS</div>
+    <div class="login-sub">CR · Análisis · Corazonadas · Predicciones</div>
+    <label class="login-label">USUARIO</label>
+    <input id="lu" class="login-input" type="text" placeholder="usuario" autocapitalize="none" autocorrect="off">
+    <label class="login-label">CONTRASEÑA</label>
+    <div style="position:relative">
+      <input id="lp" class="login-input" type="password" placeholder="contraseña" autocorrect="off" autocapitalize="none" style="padding-right:52px">
+      <button class="show-pass" onclick="togglePass()" id="tpBtn">SHOW</button>
+    </div>
+    <div id="lerr" class="login-err">Usuario o contraseña incorrectos.</div>
+    <button class="login-btn" onclick="doLogin()">ENTRAR</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="app-title"><span>3</span> MONAZOS CR</div>
+      <div class="app-v">v1</div>
+    </div>
+    <div class="topbar-r">
+      <div class="user-pill" id="userPill">USER</div>
+      <button class="logout-btn" onclick="doLogout()">SALIR</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showTab('historial',this)">Historial</button>
+    <button class="nav-tab" onclick="showTab('estadisticas',this)">Estadísticas</button>
+    <button class="nav-tab" onclick="showTab('patrones',this)">Patrones</button>
+    <button class="nav-tab" onclick="showTab('corazonadas',this)">Corazonadas</button>
+    <button class="nav-tab" onclick="showTab('predicciones',this)">Predicciones</button>
+    <button class="nav-tab" onclick="showTab('agente',this)">Agente IA</button>
+    <button class="nav-tab admin-only" onclick="showTab('misnums',this)">Mis Números</button>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="sec-hdr"><h2>Dashboard</h2><p>3 Monazos CR · 1pm · 4:30pm · 7:30pm</p></div>
+      <div class="stat-strip">
+        <div class="sc sc-p"><div class="sv" id="ds-hot">---</div><div class="sl">Número Caliente</div></div>
+        <div class="sc sc-pk"><div class="sv" id="ds-sorteos">0</div><div class="sl">Sorteos 2026</div></div>
+        <div class="sc sc-g"><div class="sv" id="ds-total">0</div><div class="sl">Total Histórico</div></div>
+        <div class="sc sc-b"><div class="sv" id="ds-cold">---</div><div class="sl">Número Frío</div></div>
+      </div>
+      <div class="box" style="border-color:rgba(168,85,247,.3)">
+        <div class="box-title">🎯 Números Personales — Historial</div>
+        <div class="box-sub">022 · 015 · 002 — veces que han salido</div>
+        <div id="personalDash"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Último Día Registrado</div>
+        <div class="box-sub">Mediodía · Tarde · Noche</div>
+        <div id="lastDraw"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">💰 Tabla de Premios</div>
+        <div class="box-sub">3 Monazos · exacto = 3 dígitos en orden</div>
+        <div style="display:grid;gap:6px;margin-top:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:10px;letter-spacing:1px;color:var(--purple)">Exacto (3 dígitos)</span>
+            <span style="font-family:'Russo One',sans-serif;font-size:16px;color:var(--gold)">65.000 ₡</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0">
+            <span style="font-size:9px;color:var(--text2)">Inversión por sorteo</span>
+            <span style="font-size:10px;color:var(--text2)">100 ₡</span>
+          </div>
+          <div style="padding:8px 10px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);border-radius:8px;margin-top:4px">
+            <div style="font-size:9px;color:var(--green);letter-spacing:1px">🏆 TUS GANANCIAS HISTÓRICAS</div>
+            <div style="font-size:11px;color:var(--text);margin-top:4px">022 → 650.000 ₡ (2024) &nbsp;·&nbsp; 015 → 1.300.000 ₡ (2023)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div id="tab-historial" class="tab-panel">
+      <div class="sec-hdr"><h2>Historial</h2><p>Todos los sorteos — 2025 y 2026</p></div>
+      <div class="quick-row">
+        <button class="qb" onclick="filterHist('all',this)">Todos</button>
+        <button class="qb" onclick="filterHist('2026',this)">Solo 2026</button>
+        <button class="qb" onclick="filterHist('2025',this)">Solo 2025</button>
+        <button class="qb" onclick="filterHist('med',this)">Mediodía</button>
+        <button class="qb" onclick="filterHist('tar',this)">Tarde</button>
+        <button class="qb" onclick="filterHist('noc',this)">Noche</button>
+      </div>
+      <div id="histList"></div>
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div id="tab-estadisticas" class="tab-panel">
+      <div class="sec-hdr"><h2>Estadísticas</h2><p>Frecuencias y ranking — 2025 y 2026</p></div>
+      <div class="box" style="margin-bottom:14px">
+        <div class="box-title">Ranking 2026 — Mayor a Menor Frecuencia</div>
+        <div class="box-sub" id="rank26sub">65 días · 195 sorteos</div>
+        <div id="ranking2026"></div>
+      </div>
+      <div class="box" style="margin-bottom:14px">
+        <div class="box-title">Frecuencia por Dígito 2026</div>
+        <div class="box-sub">Primer dígito · Segundo · Tercer dígito</div>
+        <div id="digitFreq"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Ranking 2025 — Mayor a Menor Frecuencia</div>
+        <div class="box-sub" id="rank25sub">Todos los sorteos 2025</div>
+        <div id="ranking2025"></div>
+      </div>
+    </div>
+
+    <!-- PATRONES -->
+    <div id="tab-patrones" class="tab-panel">
+      <div class="sec-hdr"><h2>Patrones</h2><p>Secuencias y familias de números — 2026</p></div>
+      <div class="box" style="margin-bottom:14px">
+        <div class="box-title">Familias más activas (prefijo XX_)</div>
+        <div class="box-sub">Números que comparten los 2 primeros dígitos — como 331, 336, 338</div>
+        <div id="prefixPatterns"></div>
+      </div>
+      <div class="box" style="margin-bottom:14px">
+        <div class="box-title">Familias por sufijo (_XX)</div>
+        <div class="box-sub">Números que terminan igual</div>
+        <div id="suffixPatterns"></div>
+      </div>
+      <div class="box">
+        <div class="box-title">Dígito final más frecuente</div>
+        <div class="box-sub">Últimos dígitos con más apariciones en 2026</div>
+        <div id="lastDigitBar"></div>
+      </div>
+    </div>
+
+    <!-- CORAZONADAS -->
+    <div id="tab-corazonadas" class="tab-panel">
+      <div class="sec-hdr"><h2>Corazonadas</h2><p>Gut feeling · Fechas especiales · Números del corazón</p></div>
+      <div id="corazonadasList"></div>
+    </div>
+
+    <!-- PREDICCIONES -->
+    <div id="tab-predicciones" class="tab-panel">
+      <div class="sec-hdr"><h2>Predicciones</h2><p>Historial de aciertos — tu vitrina de ventas</p></div>
+      <div class="score-strip-p">
+        <div class="scp" style="border-color:rgba(52,211,153,.3)"><div style="font-family:'Russo One',sans-serif;font-size:28px;color:var(--green)" id="pr-ac">0</div><div style="font-size:8px;letter-spacing:2px;color:var(--text2);margin-top:3px">Aciertos</div></div>
+        <div class="scp" style="border-color:rgba(251,191,36,.3)"><div style="font-family:'Russo One',sans-serif;font-size:28px;color:var(--gold)" id="pr-pe">0</div><div style="font-size:8px;letter-spacing:2px;color:var(--text2);margin-top:3px">Pendientes</div></div>
+        <div class="scp"><div style="font-family:'Russo One',sans-serif;font-size:28px;color:var(--text2)" id="pr-pct">--%</div><div style="font-size:8px;letter-spacing:2px;color:var(--text2);margin-top:3px">Efectividad</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.15);border-radius:12px;margin-bottom:16px">
+        <span style="font-size:18px">🔗</span>
+        <div><div style="font-size:8px;letter-spacing:2px;color:var(--purple);margin-bottom:2px">VITRINA PÚBLICA</div><div style="font-size:9px;color:var(--text2);letter-spacing:1px">Comparte tu app — el historial es visible para todos sin login</div></div>
+      </div>
+      <!-- Admin form -->
+      <div class="box admin-only" id="predFormBox" style="border-color:rgba(168,85,247,.25)">
+        <div class="box-title">+ Nueva Predicción</div>
+        <div class="box-sub">Registra antes del sorteo — 1pm, 4:30pm o 7:30pm</div>
+        <div style="display:grid;gap:12px;margin-top:10px">
+          <div class="frow">
+            <div><label class="fl">SORTEO</label>
+              <select id="pr-sorteo" class="fi">
+                <option value="Mediodía">Mediodía (1pm)</option>
+                <option value="Tarde">Tarde (4:30pm)</option>
+                <option value="Noche">Noche (7:30pm)</option>
+              </select></div>
+            <div><label class="fl">FECHA</label>
+              <input type="date" id="pr-fecha" class="fi" style="cursor:pointer"></div>
+          </div>
+          <div>
+            <label class="fl">NÚMERO (000–999)</label>
+            <div class="frow">
+              <input class="fi fi-big" id="pnum" maxlength="3" placeholder="000">
+              <button class="btn-p" onclick="savePred()">GUARDAR</button>
+            </div>
+          </div>
+          <div><label class="fl">NOTA</label>
+            <input type="text" id="pr-nota" class="fi" style="width:100%" placeholder="ej: Patrón 33x activo + corazonada 022"></div>
+        </div>
+      </div>
+      <div id="predList"></div>
+    </div>
+
+    <!-- AGENTE -->
+    <div id="tab-agente" class="tab-panel">
+      <div class="sec-hdr"><h2>Agente IA</h2><p>Análisis local del historial 3 Monazos</p></div>
+      <div class="quick-row">
+        <button class="qb" onclick="quickQ('Cuales son los numeros mas calientes del 2026?')">Calientes 2026</button>
+        <button class="qb" onclick="quickQ('Cuales patrones o secuencias se repiten mas?')">Patrones</button>
+        <button class="qb" onclick="quickQ('Dame un numero para hoy basado en el historial')">Número hoy</button>
+        <button class="qb" onclick="quickQ('Analiza mis numeros personales 022 015 002')">Mis números</button>
+        <button class="qb" onclick="quickQ('Que dígitos salen mas en primer lugar?')">Primer dígito</button>
+        <button class="qb" onclick="quickQ('Compara 2025 vs 2026')">2025 vs 2026</button>
+      </div>
+      <div class="agent-win" id="agentWin">
+        <div class="msg agent">
+          <div class="msg-lbl">AGENTE MONAZOS</div>
+          <div class="msg-bubble">¡Hola! Soy tu agente de análisis del 3 Monazos CR. Tengo el historial completo de 2025 y 2026 (65 días × 3 sorteos = 195 números en 2026).
+
+Puedo analizar:
+• Números y patrones más frecuentes
+• Familias de números (33x, 46x, etc.)
+• Tus números personales (022, 015, 002)
+• Corazonadas y fechas especiales
+• Comparación 2025 vs 2026
+
+¿Qué quieres saber?</div>
+        </div>
+      </div>
+      <div class="typing" id="typing"><span></span><span></span><span></span><div style="font-size:9px;color:var(--text2);letter-spacing:1px">Analizando...</div></div>
+      <div class="agent-row">
+        <textarea id="agentInp" class="agent-inp" rows="2" placeholder="Pregunta al agente..."></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendAgent()">ENVIAR</button>
+      </div>
+    </div>
+
+    <!-- MIS NÚMEROS (admin) -->
+    <div id="tab-misnums" class="tab-panel">
+      <div class="sec-hdr"><h2>Mis Números</h2><p>022 · 015 · 002 — análisis completo</p></div>
+      <div id="misNumsContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════
+const USERS = { admin:{pass:'admin2026'}, ekrome:{pass:'loto123'}, illo:{pass:'monge2026'}, juan:{pass:'loto123'} };
+let currentUser = null;
+
+function togglePass(){ const f=document.getElementById('lp'),b=document.getElementById('tpBtn'); f.type=f.type==='password'?'text':'password'; b.textContent=f.type==='password'?'SHOW':'HIDE'; }
+function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value.trim();
+  if(USERS[u]&&USERS[u].pass===p){
+    currentUser=u;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('userPill').textContent=u.toUpperCase();
+    if(u==='admin'){ document.querySelectorAll('.admin-only').forEach(e=>e.style.display=''); }
+    initApp();
+  } else { document.getElementById('lerr').style.display='block'; document.getElementById('lp').value=''; }
+}
+function doLogout(){ currentUser=null; document.getElementById('app').style.display='none'; document.getElementById('loginScreen').style.display='flex'; document.getElementById('lu').value=''; document.getElementById('lp').value=''; document.getElementById('lerr').style.display='none'; }
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('lu').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lp').focus();});
+  document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+
+// ═══════════════════════════════════════
+// DATA 2026
+// ═══════════════════════════════════════
+const draws2026=[
+  {f:'2026-01-02',med:461,tar:881,noc:993},{f:'2026-01-03',med:267,tar:293,noc:309},
+  {f:'2026-01-04',med:541,tar:357,noc:630},{f:'2026-01-05',med:389,tar:343,noc:624},
+  {f:'2026-01-06',med:501,tar:109,noc:590},{f:'2026-01-07',med:788,tar:35,noc:726},
+  {f:'2026-01-08',med:409,tar:604,noc:263},{f:'2026-01-09',med:950,tar:677,noc:243},
+  {f:'2026-01-10',med:590,tar:132,noc:854},{f:'2026-01-11',med:475,tar:716,noc:320},
+  {f:'2026-01-12',med:889,tar:173,noc:498},{f:'2026-01-13',med:425,tar:143,noc:469},
+  {f:'2026-01-14',med:450,tar:468,noc:40},{f:'2026-01-15',med:776,tar:834,noc:348},
+  {f:'2026-01-16',med:129,tar:538,noc:560},{f:'2026-01-17',med:692,tar:281,noc:603},
+  {f:'2026-01-18',med:837,tar:219,noc:581},{f:'2026-01-19',med:707,tar:18,noc:157},
+  {f:'2026-01-20',med:689,tar:385,noc:504},{f:'2026-01-21',med:194,tar:784,noc:387},
+  {f:'2026-01-22',med:565,tar:738,noc:776},{f:'2026-01-23',med:954,tar:760,noc:50},
+  {f:'2026-01-24',med:623,tar:230,noc:238},{f:'2026-01-25',med:948,tar:79,noc:614},
+  {f:'2026-01-26',med:506,tar:450,noc:350},{f:'2026-01-27',med:781,tar:973,noc:521},
+  {f:'2026-01-28',med:55,tar:680,noc:233},{f:'2026-01-29',med:599,tar:350,noc:429},
+  {f:'2026-01-30',med:411,tar:151,noc:298},{f:'2026-01-31',med:599,tar:685,noc:509},
+  {f:'2026-02-02',med:897,tar:653,noc:3},{f:'2026-02-03',med:882,tar:466,noc:656},
+  {f:'2026-02-04',med:654,tar:722,noc:486},{f:'2026-02-05',med:100,tar:112,noc:150},
+  {f:'2026-02-06',med:338,tar:342,noc:661},{f:'2026-02-07',med:147,tar:67,noc:476},
+  {f:'2026-02-08',med:785,tar:938,noc:750},{f:'2026-02-09',med:311,tar:748,noc:69},
+  {f:'2026-02-10',med:91,tar:692,noc:768},{f:'2026-02-11',med:809,tar:840,noc:731},
+  {f:'2026-02-12',med:707,tar:883,noc:331},{f:'2026-02-13',med:860,tar:77,noc:856},
+  {f:'2026-02-14',med:991,tar:496,noc:262},{f:'2026-02-15',med:60,tar:76,noc:342},
+  {f:'2026-02-16',med:714,tar:103,noc:250},{f:'2026-02-17',med:360,tar:696,noc:898},
+  {f:'2026-02-18',med:411,tar:425,noc:294},{f:'2026-02-19',med:864,tar:914,noc:760},
+  {f:'2026-02-20',med:325,tar:722,noc:653},{f:'2026-02-21',med:830,tar:192,noc:832},
+  {f:'2026-02-22',med:346,tar:491,noc:915},{f:'2026-02-23',med:435,tar:233,noc:145},
+  {f:'2026-02-24',med:656,tar:191,noc:648},{f:'2026-02-25',med:818,tar:99,noc:749},
+  {f:'2026-02-26',med:207,tar:54,noc:752},{f:'2026-02-27',med:75,tar:617,noc:842},
+  {f:'2026-02-28',med:424,tar:6,noc:917},{f:'2026-03-01',med:512,tar:341,noc:563},
+  {f:'2026-03-02',med:361,tar:175,noc:571},{f:'2026-03-03',med:466,tar:75,noc:862},
+  {f:'2026-03-04',med:336,tar:667,noc:368},{f:'2026-03-05',med:897,tar:824,noc:99},
+  {f:'2026-03-06',med:541,tar:397,noc:572},{f:'2026-03-07',med:117,tar:987,noc:240},
+  {f:'2026-03-08',med:910,tar:758,noc:754},
+];
+
+// 2025 data (Jan–Oct)
+const draws2025=[
+  {f:'2025-01-02',med:379,tar:811,noc:826},{f:'2025-01-03',med:1,tar:116,noc:790},
+  {f:'2025-01-04',med:964,tar:338,noc:20},{f:'2025-01-05',med:134,tar:446,noc:292},
+  {f:'2025-01-06',med:481,tar:746,noc:253},{f:'2025-01-07',med:27,tar:750,noc:871},
+  {f:'2025-01-08',med:415,tar:59,noc:166},{f:'2025-01-09',med:367,tar:953,noc:592},
+  {f:'2025-01-10',med:287,tar:533,noc:939},{f:'2025-01-11',med:45,tar:394,noc:356},
+  {f:'2025-01-12',med:925,tar:786,noc:620},{f:'2025-01-13',med:865,tar:314,noc:72},
+  {f:'2025-01-14',med:321,tar:714,noc:906},{f:'2025-01-15',med:9,tar:238,noc:797},
+  {f:'2025-01-16',med:61,tar:390,noc:616},{f:'2025-01-17',med:746,tar:456,noc:838},
+  {f:'2025-01-18',med:216,tar:240,noc:690},{f:'2025-01-19',med:325,tar:824,noc:50},
+  {f:'2025-01-20',med:772,tar:893,noc:464},{f:'2025-01-21',med:147,tar:548,noc:711},
+  {f:'2025-01-22',med:381,tar:421,noc:167},{f:'2025-01-23',med:893,tar:996,noc:365},
+  {f:'2025-01-24',med:471,tar:3,noc:849},{f:'2025-01-25',med:673,tar:452,noc:402},
+  {f:'2025-01-26',med:915,tar:712,noc:277},{f:'2025-01-27',med:296,tar:918,noc:938},
+  {f:'2025-01-28',med:783,tar:809,noc:306},{f:'2025-01-29',med:246,tar:534,noc:664},
+  {f:'2025-01-30',med:498,tar:415,noc:35},{f:'2025-01-31',med:345,tar:847,noc:673},
+  {f:'2025-02-01',med:559,tar:794,noc:814},{f:'2025-02-02',med:496,tar:31,noc:199},
+  {f:'2025-02-03',med:559,tar:983,noc:377},{f:'2025-02-04',med:608,tar:866,noc:766},
+  {f:'2025-02-05',med:543,tar:764,noc:76},{f:'2025-02-06',med:126,tar:749,noc:872},
+  {f:'2025-02-07',med:796,tar:335,noc:105},{f:'2025-02-08',med:751,tar:195,noc:14},
+  {f:'2025-02-09',med:382,tar:749,noc:259},{f:'2025-02-10',med:358,tar:127,noc:458},
+  {f:'2025-02-11',med:921,tar:907,noc:622},{f:'2025-02-12',med:374,tar:828,noc:9},
+  {f:'2025-02-13',med:847,tar:700,noc:809},{f:'2025-02-14',med:778,tar:420,noc:154},
+  {f:'2025-02-15',med:236,tar:13,noc:167},{f:'2025-02-16',med:19,tar:333,noc:350},
+  {f:'2025-02-17',med:403,tar:674,noc:795},{f:'2025-02-18',med:293,tar:306,noc:226},
+  {f:'2025-02-19',med:273,tar:608,noc:481},{f:'2025-02-20',med:188,tar:307,noc:314},
+  {f:'2025-02-21',med:302,tar:380,noc:531},{f:'2025-02-22',med:510,tar:736,noc:750},
+  {f:'2025-02-23',med:528,tar:875,noc:274},{f:'2025-02-24',med:649,tar:78,noc:934},
+  {f:'2025-02-25',med:40,tar:539,noc:709},{f:'2025-02-26',med:266,tar:810,noc:698},
+  {f:'2025-02-27',med:257,tar:225,noc:225},{f:'2025-02-28',med:803,tar:581,noc:635},
+  {f:'2025-03-01',med:641,tar:882,noc:42},{f:'2025-03-02',med:839,tar:527,noc:833},
+  {f:'2025-03-03',med:121,tar:497,noc:716},{f:'2025-03-04',med:498,tar:20,noc:260},
+  {f:'2025-03-06',med:638,tar:579,noc:346},{f:'2025-03-07',med:985,tar:312,noc:508},
+  {f:'2025-03-08',med:161,tar:935,noc:209},{f:'2025-03-09',med:72,tar:438,noc:222},
+  {f:'2025-03-10',med:76,tar:250,noc:917},{f:'2025-03-11',med:346,tar:645,noc:107},
+  {f:'2025-03-12',med:11,tar:871,noc:461},{f:'2025-03-13',med:109,tar:487,noc:468},
+  {f:'2025-03-14',med:992,tar:546,noc:750},{f:'2025-03-15',med:197,tar:935,noc:850},
+  {f:'2025-03-16',med:109,tar:339,noc:770},{f:'2025-03-17',med:779,tar:205,noc:48},
+  {f:'2025-03-18',med:531,tar:966,noc:903},{f:'2025-03-19',med:862,tar:850,noc:511},
+  {f:'2025-03-20',med:420,tar:687,noc:805},{f:'2025-03-21',med:993,tar:608,noc:488},
+  {f:'2025-03-22',med:225,tar:217,noc:836},{f:'2025-03-23',med:894,tar:931,noc:877},
+  {f:'2025-03-24',med:591,tar:467,noc:408},{f:'2025-03-25',med:247,tar:303,noc:284},
+  {f:'2025-03-26',med:607,tar:353,noc:251},{f:'2025-03-27',med:85,tar:460,noc:671},
+  {f:'2025-03-28',med:812,tar:509,noc:569},{f:'2025-03-29',med:743,tar:826,noc:270},
+  {f:'2025-03-30',med:909,tar:383,noc:86},{f:'2025-03-31',med:737,tar:320,noc:792},
+  {f:'2025-04-01',med:488,tar:418,noc:956},{f:'2025-04-02',med:881,tar:280,noc:265},
+  {f:'2025-04-03',med:966,tar:133,noc:373},{f:'2025-04-04',med:794,tar:562,noc:186},
+  {f:'2025-04-05',med:827,tar:745,noc:127},{f:'2025-04-06',med:178,tar:704,noc:884},
+  {f:'2025-04-07',med:552,tar:214,noc:624},{f:'2025-04-08',med:429,tar:543,noc:450},
+  {f:'2025-04-09',med:473,tar:197,noc:87},{f:'2025-04-10',med:593,tar:996,noc:78},
+  {f:'2025-04-11',med:472,tar:235,noc:193},{f:'2025-04-12',med:348,tar:85,noc:452},
+  {f:'2025-04-13',med:682,tar:282,noc:882},{f:'2025-04-14',med:687,tar:698,noc:785},
+  {f:'2025-04-15',med:18,tar:588,noc:539},{f:'2025-04-16',med:238,tar:833,noc:94},
+  {f:'2025-04-21',med:198,tar:779,noc:60},{f:'2025-04-22',med:638,tar:871,noc:278},
+  {f:'2025-04-23',med:55,tar:233,noc:980},{f:'2025-04-24',med:556,tar:510,noc:704},
+  {f:'2025-04-25',med:839,tar:102,noc:523},{f:'2025-04-26',med:926,tar:290,noc:298},
+  {f:'2025-04-27',med:123,tar:151,noc:543},{f:'2025-04-28',med:78,tar:884,noc:164},
+  {f:'2025-04-29',med:101,tar:233,noc:316},{f:'2025-04-30',med:167,tar:536,noc:256},
+  {f:'2025-05-01',med:746,tar:550,noc:647},{f:'2025-05-02',med:69,tar:493,noc:627},
+  {f:'2025-05-03',med:880,tar:190,noc:911},{f:'2025-05-04',med:533,tar:804,noc:900},
+  {f:'2025-05-05',med:481,tar:126,noc:371},{f:'2025-05-06',med:43,tar:546,noc:406},
+  {f:'2025-05-07',med:295,tar:666,noc:532},{f:'2025-05-08',med:320,tar:23,noc:211},
+  {f:'2025-05-09',med:81,tar:321,noc:988},{f:'2025-05-10',med:144,tar:157,noc:608},
+  {f:'2025-05-11',med:623,tar:548,noc:63},{f:'2025-05-12',med:159,tar:162,noc:316},
+  {f:'2025-05-13',med:152,tar:904,noc:540},{f:'2025-05-14',med:775,tar:301,noc:439},
+  {f:'2025-05-15',med:404,tar:523,noc:250},{f:'2025-05-16',med:275,tar:742,noc:772},
+  {f:'2025-05-17',med:282,tar:582,noc:86},{f:'2025-05-18',med:443,tar:754,noc:117},
+  {f:'2025-05-19',med:882,tar:746,noc:313},{f:'2025-05-20',med:590,tar:168,noc:766},
+  {f:'2025-05-21',med:766,tar:516,noc:364},{f:'2025-05-22',med:41,tar:922,noc:278},
+  {f:'2025-05-23',med:371,tar:362,noc:689},{f:'2025-05-24',med:429,tar:196,noc:512},
+  {f:'2025-05-25',med:586,tar:202,noc:494},{f:'2025-05-26',med:963,tar:660,noc:551},
+  {f:'2025-05-27',med:590,tar:878,noc:856},{f:'2025-05-28',med:358,tar:348,noc:562},
+  {f:'2025-05-29',med:885,tar:697,noc:921},{f:'2025-05-30',med:128,tar:826,noc:983},
+  {f:'2025-05-31',med:886,tar:968,noc:421},{f:'2025-06-01',med:716,tar:129,noc:802},
+  {f:'2025-06-02',med:294,tar:937,noc:805},{f:'2025-06-03',med:18,tar:212,noc:971},
+  {f:'2025-06-04',med:114,tar:136,noc:121},{f:'2025-06-05',med:955,tar:645,noc:74},
+  {f:'2025-06-06',med:295,tar:687,noc:832},{f:'2025-06-07',med:352,tar:494,noc:578},
+  {f:'2025-06-08',med:958,tar:767,noc:610},{f:'2025-06-09',med:659,tar:869,noc:212},
+  {f:'2025-06-10',med:205,tar:603,noc:241},{f:'2025-06-11',med:226,tar:792,noc:632},
+  {f:'2025-06-12',med:747,tar:663,noc:634},{f:'2025-06-13',med:754,tar:572,noc:0},
+  {f:'2025-06-14',med:198,tar:656,noc:144},{f:'2025-06-15',med:926,tar:398,noc:549},
+  {f:'2025-06-16',med:282,tar:309,noc:100},{f:'2025-06-17',med:878,tar:852,noc:609},
+  {f:'2025-06-18',med:752,tar:227,noc:365},{f:'2025-06-19',med:5,tar:771,noc:197},
+  {f:'2025-06-20',med:115,tar:365,noc:957},{f:'2025-06-21',med:576,tar:417,noc:163},
+  {f:'2025-06-22',med:308,tar:284,noc:899},{f:'2025-06-23',med:421,tar:329,noc:238},
+  {f:'2025-06-24',med:519,tar:292,noc:833},{f:'2025-06-25',med:201,tar:550,noc:684},
+  {f:'2025-06-26',med:250,tar:863,noc:59},{f:'2025-06-27',med:315,tar:60,noc:643},
+  {f:'2025-06-28',med:973,tar:845,noc:381},{f:'2025-06-29',med:625,tar:257,noc:682},
+  {f:'2025-06-30',med:555,tar:842,noc:763},{f:'2025-07-01',med:936,tar:729,noc:420},
+  {f:'2025-07-02',med:690,tar:29,noc:418},{f:'2025-07-03',med:364,tar:928,noc:914},
+  {f:'2025-07-04',med:3,tar:748,noc:146},{f:'2025-07-05',med:122,tar:30,noc:373},
+  {f:'2025-07-06',med:365,tar:924,noc:382},{f:'2025-07-07',med:191,tar:598,noc:160},
+  {f:'2025-07-08',med:894,tar:947,noc:821},{f:'2025-07-09',med:170,tar:607,noc:104},
+  {f:'2025-07-10',med:352,tar:458,noc:735},{f:'2025-07-11',med:210,tar:140,noc:177},
+  {f:'2025-07-12',med:28,tar:339,noc:595},{f:'2025-07-13',med:958,tar:726,noc:913},
+  {f:'2025-07-14',med:136,tar:806,noc:860},{f:'2025-07-15',med:353,tar:25,noc:91},
+  {f:'2025-07-16',med:737,tar:474,noc:616},{f:'2025-07-17',med:381,tar:591,noc:980},
+  {f:'2025-07-18',med:549,tar:868,noc:663},{f:'2025-07-19',med:410,tar:424,noc:919},
+  {f:'2025-07-20',med:832,tar:311,noc:425},{f:'2025-07-21',med:267,tar:375,noc:360},
+  {f:'2025-07-22',med:197,tar:779,noc:435},{f:'2025-07-23',med:123,tar:460,noc:306},
+  {f:'2025-07-24',med:763,tar:86,noc:183},{f:'2025-07-25',med:72,tar:669,noc:822},
+  {f:'2025-07-26',med:912,tar:353,noc:579},{f:'2025-07-27',med:310,tar:595,noc:291},
+  {f:'2025-07-28',med:981,tar:847,noc:1},{f:'2025-07-29',med:527,tar:938,noc:467},
+  {f:'2025-07-30',med:31,tar:540,noc:566},{f:'2025-07-31',med:144,tar:970,noc:674},
+  {f:'2025-08-01',med:467,tar:167,noc:369},{f:'2025-08-02',med:176,tar:161,noc:649},
+  {f:'2025-08-03',med:391,tar:43,noc:230},{f:'2025-08-04',med:248,tar:950,noc:626},
+  {f:'2025-08-05',med:324,tar:198,noc:312},{f:'2025-08-06',med:346,tar:896,noc:925},
+  {f:'2025-08-07',med:436,tar:340,noc:340},{f:'2025-08-08',med:478,tar:578,noc:817},
+  {f:'2025-08-09',med:165,tar:600,noc:837},{f:'2025-08-10',med:991,tar:828,noc:856},
+  {f:'2025-08-11',med:530,tar:255,noc:590},{f:'2025-08-12',med:129,tar:243,noc:828},
+  {f:'2025-08-13',med:759,tar:676,noc:897},{f:'2025-08-14',med:783,tar:34,noc:869},
+  {f:'2025-08-15',med:630,tar:301,noc:520},{f:'2025-08-16',med:890,tar:560,noc:584},
+  {f:'2025-08-17',med:540,tar:231,noc:77},{f:'2025-08-18',med:179,tar:838,noc:466},
+  {f:'2025-08-19',med:661,tar:947,noc:8},{f:'2025-08-20',med:226,tar:373,noc:757},
+  {f:'2025-08-21',med:548,tar:8,noc:1},{f:'2025-08-22',med:791,tar:937,noc:264},
+  {f:'2025-08-23',med:888,tar:4,noc:19},{f:'2025-08-24',med:782,tar:511,noc:327},
+  {f:'2025-08-25',med:125,tar:615,noc:14},{f:'2025-08-26',med:497,tar:64,noc:37},
+  {f:'2025-08-27',med:699,tar:700,noc:407},{f:'2025-08-28',med:853,tar:261,noc:291},
+  {f:'2025-08-29',med:647,tar:260,noc:814},{f:'2025-08-30',med:889,tar:373,noc:355},
+  {f:'2025-08-31',med:179,tar:487,noc:159},{f:'2025-09-01',med:36,tar:201,noc:266},
+  {f:'2025-09-02',med:299,tar:140,noc:588},{f:'2025-09-03',med:711,tar:850,noc:25},
+  {f:'2025-09-04',med:867,tar:796,noc:46},{f:'2025-09-05',med:492,tar:857,noc:339},
+  {f:'2025-09-06',med:143,tar:428,noc:967},{f:'2025-09-07',med:669,tar:785,noc:41},
+  {f:'2025-09-08',med:807,tar:123,noc:446},{f:'2025-09-09',med:878,tar:963,noc:430},
+  {f:'2025-09-10',med:919,tar:54,noc:688},{f:'2025-09-11',med:254,tar:775,noc:366},
+  {f:'2025-09-12',med:540,tar:630,noc:280},{f:'2025-09-13',med:387,tar:311,noc:625},
+  {f:'2025-09-14',med:638,tar:364,noc:383},{f:'2025-09-15',med:620,tar:565,noc:582},
+  {f:'2025-09-16',med:159,tar:248,noc:64},{f:'2025-09-17',med:107,tar:312,noc:70},
+  {f:'2025-09-18',med:851,tar:257,noc:852},{f:'2025-09-19',med:480,tar:142,noc:933},
+  {f:'2025-09-20',med:589,tar:170,noc:47},{f:'2025-09-21',med:492,tar:96,noc:250},
+  {f:'2025-09-22',med:452,tar:469,noc:605},{f:'2025-09-23',med:418,tar:780,noc:466},
+  {f:'2025-09-24',med:645,tar:824,noc:250},{f:'2025-09-25',med:339,tar:154,noc:805},
+  {f:'2025-09-26',med:414,tar:617,noc:130},{f:'2025-09-27',med:347,tar:378,noc:365},
+  {f:'2025-09-28',med:540,tar:970,noc:888},{f:'2025-09-29',med:820,tar:611,noc:14},
+  {f:'2025-09-30',med:66,tar:572,noc:531},{f:'2025-10-01',med:685,tar:9,noc:981},
+  {f:'2025-10-02',med:544,tar:153,noc:616},{f:'2025-10-03',med:224,tar:571,noc:335},
+  {f:'2025-10-04',med:467,tar:145,noc:232},{f:'2025-10-05',med:527,tar:195,noc:951},
+  {f:'2025-10-06',med:608,tar:934,noc:920},{f:'2025-10-07',med:818,tar:334,noc:18},
+  {f:'2025-10-08',med:210,tar:266,noc:416},{f:'2025-10-09',med:729,tar:86,noc:418},
+  {f:'2025-10-10',med:442,tar:394,noc:267},{f:'2025-10-11',med:386,tar:746,noc:369},
+  {f:'2025-10-12',med:179,tar:677,noc:469},{f:'2025-10-13',med:25,tar:827,noc:951},
+  {f:'2025-10-14',med:743,tar:78,noc:308},{f:'2025-10-15',med:615,tar:791,noc:530},
+  {f:'2025-10-16',med:241,tar:611,noc:413},{f:'2025-10-17',med:538,tar:0,noc:0},
+];
+
+// ═══════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════
+function allNums(draws){ return draws.flatMap(d=>[d.med,d.tar,d.noc]); }
+function fmt(n){ return String(n).padStart(3,'0'); }
+
+function freqMap(nums){
+  const m={};
+  nums.forEach(n=>{ const k=fmt(n); m[k]=(m[k]||0)+1; });
+  return m;
+}
+function sortedFreq(m){ return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+
+function prefixFreq(nums,len=2){
+  const m={};
+  nums.forEach(n=>{ const k=fmt(n).slice(0,len); m[k]=(m[k]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function suffixFreq(nums,len=2){
+  const m={};
+  nums.forEach(n=>{ const k=fmt(n).slice(-len); m[k]=(m[k]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function digitFreqByPos(nums){
+  const d0={},d1={},d2={};
+  for(let i=0;i<10;i++){d0[i]=0;d1[i]=0;d2[i]=0;}
+  nums.forEach(n=>{ const s=fmt(n); d0[+s[0]]++;d1[+s[1]]++;d2[+s[2]]++; });
+  return {d0,d1,d2};
+}
+
+// ═══════════════════════════════════════
+// INIT & TABS
+// ═══════════════════════════════════════
+function initApp(){
+  renderDashboard();
+  renderHistorial('all');
+  renderEstadisticas();
+  renderPatrones();
+  renderCorazonadas();
+  renderPredicciones();
+  renderMisNums();
+}
+function showTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function renderDashboard(){
+  const nums26=allNums(draws2026);
+  const sf=sortedFreq(freqMap(nums26));
+  document.getElementById('ds-hot').textContent=sf[0][0];
+  document.getElementById('ds-sorteos').textContent=draws2026.length*3;
+  const totalAll=allNums(draws2025).length+nums26.length;
+  document.getElementById('ds-total').textContent=totalAll;
+  // Cold: numbers not in 2026
+  const seen26=new Set(nums26.map(n=>fmt(n)));
+  const personalNums=['022','015','002'];
+  const coldCandidates=personalNums.filter(p=>!seen26.has(p));
+  document.getElementById('ds-cold').textContent=coldCandidates[0]||sf[sf.length-1][0];
+
+  // Personal numbers dashboard
+  const allNums25=allNums(draws2025);
+  const pdiv=document.getElementById('personalDash');
+  pdiv.innerHTML=personalNums.map(pn=>{
+    const n=parseInt(pn);
+    const c26=nums26.filter(x=>x===n).length;
+    const c25=allNums25.filter(x=>x===n).length;
+    const tot=c26+c25;
+    return `<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div class="mchip personal">${pn}</div>
+      <div style="flex:1">
+        <div style="font-size:10px;letter-spacing:1px;color:var(--text);margin-bottom:3px">2025: ${c25}x &nbsp;|&nbsp; 2026: ${c26}x &nbsp;|&nbsp; Total: ${tot}x</div>
+        <div style="height:4px;background:rgba(168,85,247,.1);border-radius:2px;overflow:hidden">
+          <div style="height:100%;background:var(--purple);border-radius:2px;width:${Math.min(100,(tot/3)*100)}%"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Last draw
+  const last=draws2026[draws2026.length-1];
+  document.getElementById('lastDraw').innerHTML=`
+    <div style="font-size:11px;letter-spacing:2px;color:var(--text2);margin-bottom:10px">${last.f}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <div style="text-align:center"><span class="sorteo-badge sb-med">MEDIODÍA</span><br><div class="mchip" style="margin-top:6px">${fmt(last.med)}</div></div>
+      <div style="text-align:center"><span class="sorteo-badge sb-tar">TARDE</span><br><div class="mchip" style="margin-top:6px">${fmt(last.tar)}</div></div>
+      <div style="text-align:center"><span class="sorteo-badge sb-noc">NOCHE</span><br><div class="mchip" style="margin-top:6px">${fmt(last.noc)}</div></div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+// HISTORIAL
+// ═══════════════════════════════════════
+function renderHistorial(filter){
+  const list=document.getElementById('histList');
+  let data=[];
+  if(filter==='all'||filter==='2026') data=[...data,...draws2026.map(d=>({...d,year:'2026'}))];
+  if(filter==='all'||filter==='2025') data=[...data,...draws2025.map(d=>({...d,year:'2025'}))];
+  data.sort((a,b)=>b.f.localeCompare(a.f));
+  const personal=new Set([22,15,2]);
+  const filterSorteo = ['med','tar','noc'].includes(filter)?filter:null;
+  list.innerHTML=data.map(d=>{
+    const fields=filterSorteo?[filterSorteo]:['med','tar','noc'];
+    const labels={med:'MEDIODÍA',tar:'TARDE',noc:'NOCHE'};
+    const cls={med:'sb-med',tar:'sb-tar',noc:'sb-noc'};
+    return `<div class="draw-card">
+      <div class="draw-header"><span class="draw-date">${d.f}</span></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        ${fields.map(k=>`<div style="text-align:center">
+          <span class="sorteo-badge ${cls[k]}">${labels[k]}</span>
+          <div class="${personal.has(d[k])?'mchip personal':'mchip'}" style="margin-top:6px">${fmt(d[k])}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text2);font-size:11px;padding:20px">Sin datos.</div>';
+}
+function filterHist(f,btn){
+  document.querySelectorAll('.quick-row .qb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistorial(f);
+}
+
+// ═══════════════════════════════════════
+// ESTADÍSTICAS
+// ═══════════════════════════════════════
+function renderEstadisticas(){
+  const n26=allNums(draws2026), n25=allNums(draws2025);
+  const f26=freqMap(n26), f25=freqMap(n25);
+  const s26=sortedFreq(f26), s25=sortedFreq(f25);
+  const max26=s26[0]?s26[0][1]:1, max25=s25[0]?s25[0][1]:1;
+
+  function buildRanking(sorted,max){
+    const groups={};
+    sorted.forEach(([n,c])=>{ groups[c]=(groups[c]||[]).concat(n); });
+    const levels=Object.keys(groups).map(Number).sort((a,b)=>b-a);
+    const mc=['#fbbf24','#b0bec5','#cd7f32'];
+    return levels.map((freq,gi)=>{
+      const nums=groups[freq].sort();
+      const bp=Math.round((freq/max)*100);
+      const col=gi===0?'var(--gold)':gi===1?'#b0bec5':gi===2?'#cd7f32':'var(--text2)';
+      const medal=gi<3?`<span style="font-size:8px;letter-spacing:2px;padding:2px 7px;border-radius:3px;background:${mc[gi]}22;color:${mc[gi]};margin-right:6px">${['ORO','PLATA','BRONCE'][gi]}</span>`:'';
+      return `<div class="rank-row">
+        <div class="rank-freq" style="color:${col}">${freq}x</div>
+        <div style="flex:1">${medal}<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:${gi<3?5:2}px">
+          ${nums.map(n=>`<div style="width:44px;height:36px;border-radius:7px;background:rgba(168,85,247,${gi===0?.2:.08});border:1px solid rgba(168,85,247,${gi===0?.4:.2});display:flex;align-items:center;justify-content:center;font-family:'Russo One',sans-serif;font-size:14px;color:${col}">${n}</div>`).join('')}
+        </div></div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${bp}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('rank26sub').textContent=`${draws2026.length} días · ${n26.length} sorteos`;
+  document.getElementById('rank25sub').textContent=`${draws2025.length} días · ${n25.length} sorteos`;
+  document.getElementById('ranking2026').innerHTML=buildRanking(s26,max26);
+  document.getElementById('ranking2025').innerHTML=buildRanking(s25,max25);
+
+  // Digit frequency bars
+  const {d0,d1,d2}=digitFreqByPos(n26);
+  const maxD=Math.max(...Object.values(d0),...Object.values(d1),...Object.values(d2));
+  const labels=['1er','2do','3er'];
+  const datas=[d0,d1,d2];
+  const colors=['var(--blue)','var(--purple)','var(--pink)'];
+  document.getElementById('digitFreq').innerHTML=labels.map((lbl,li)=>`
+    <div style="margin-bottom:14px">
+      <div style="font-size:9px;letter-spacing:2px;color:${colors[li]};margin-bottom:8px">${lbl} DÍGITO</div>
+      ${Object.entries(datas[li]).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`
+        <div class="dbar-row">
+          <span class="dbar-lbl">${d}</span>
+          <div class="dbar-track"><div class="dbar-fill" style="width:${Math.round((c/maxD)*100)}%;background:linear-gradient(90deg,${colors[li]}80,${colors[li]})">${c>3?c:''}</div></div>
+          <span class="dbar-count">${c}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// PATRONES
+// ═══════════════════════════════════════
+function renderPatrones(){
+  const n26=allNums(draws2026);
+  const pref=prefixFreq(n26,2).filter(([,c])=>c>=3);
+  const suf=suffixFreq(n26,2).filter(([,c])=>c>=3);
+
+  document.getElementById('prefixPatterns').innerHTML=pref.map(([p,c])=>{
+    const examples=n26.filter(n=>fmt(n).startsWith(p)).map(fmt);
+    const uniq=[...new Set(examples)].sort();
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span class="ptag${c>=5?' hot2':''}">${p}x</span>
+        <span style="font-family:'Russo One',sans-serif;font-size:18px;color:${c>=5?'var(--pink)':'var(--purple)'}">×${c}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${uniq.map(n=>`<div class="mchip sm">${n}</div>`).join('')}</div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text2);font-size:11px">Sin patrones con 3+ repeticiones.</div>';
+
+  document.getElementById('suffixPatterns').innerHTML=suf.map(([s,c])=>{
+    const examples=n26.filter(n=>fmt(n).endsWith(s)).map(fmt);
+    const uniq=[...new Set(examples)].sort();
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span class="ptag">x${s}</span>
+        <span style="font-family:'Russo One',sans-serif;font-size:18px;color:var(--purple)">×${c}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">${uniq.map(n=>`<div class="mchip sm">${n}</div>`).join('')}</div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text2);font-size:11px">Sin patrones.</div>';
+
+  // Last digit bar
+  const lastDig={};
+  for(let i=0;i<10;i++) lastDig[i]=n26.filter(n=>n%10===i).length;
+  const maxLD=Math.max(...Object.values(lastDig));
+  document.getElementById('lastDigitBar').innerHTML=Object.entries(lastDig).sort((a,b)=>b[1]-a[1]).map(([d,c])=>`
+    <div class="dbar-row">
+      <span class="dbar-lbl">xx${d}</span>
+      <div class="dbar-track"><div class="dbar-fill" style="width:${Math.round((c/maxLD)*100)}%">${c>3?c:''}</div></div>
+      <span class="dbar-count">${c}</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// CORAZONADAS
+// ═══════════════════════════════════════
+const corazonadas=[
+  {
+    nombre:'Compañera / Tía',
+    fecha:'11 de Marzo',
+    numeros:['011','110','111'],
+    razon:'Cumpleaños 11 marzo. El 011 salió el 12 de marzo 2025 (día siguiente). La tía cumple la misma fecha.',
+    hits:[{fecha:'2025-03-12',num:'011',sorteo:'Mediodía'}]
+  },
+  {
+    nombre:'Mi Hijo',
+    fecha:'02 Febrero (02/02/2003)',
+    numeros:['002','022','202','203','003'],
+    razon:'Hijo cumple 02/02. El día que cumplió años salió el 003. Fecha 02-02-2003 genera: 002, 022, 203.',
+    hits:[{fecha:'2025-02-02',num:'003',sorteo:'Noche (esperado 002)'}]
+  },
+  {
+    nombre:'Yo mismo',
+    fecha:'22 Septiembre (22/09/1971)',
+    numeros:['022','922','221','971','219'],
+    razon:'Fecha 22-09-1971. Números clave: 022 (favorito), 922, 221, 971.',
+    hits:[]
+  },
+  {
+    nombre:'Números Ganadores Históricos',
+    fecha:'2023 y 2024',
+    numeros:['015','022','002'],
+    razon:'022 ganó 650.000 ₡ (2024). 015 ganó 1.300.000 ₡ (2023). Números con energía probada.',
+    hits:[{fecha:'2024',num:'022',sorteo:'650.000 ₡'},{fecha:'2023',num:'015',sorteo:'1.300.000 ₡'}]
+  },
+];
+
+function renderCorazonadas(){
+  const n26=allNums(draws2026), n25=allNums(draws2025);
+  const f26=freqMap(n26), f25=freqMap(n25);
+  document.getElementById('corazonadasList').innerHTML=corazonadas.map(cor=>{
+    const numsHtml=cor.numeros.map(pn=>{
+      const n=parseInt(pn);
+      const c26=f26[pn]||0, c25=f25[pn]||0;
+      return `<div style="text-align:center">
+        <div class="mchip corazon">${pn}</div>
+        <div style="font-size:8px;color:var(--text2);letter-spacing:1px;margin-top:3px">25:${c25} · 26:${c26}</div>
+      </div>`;
+    }).join('');
+    const hitsHtml=cor.hits.map(h=>`<div class="cor-hit">✅ ${h.fecha} · ${h.num} · ${h.sorteo}</div>`).join('');
+    return `<div class="cor-card">
+      <div class="cor-name">💜 ${cor.nombre}</div>
+      <div class="cor-fecha">${cor.fecha}</div>
+      <div class="cor-nums">${numsHtml}</div>
+      <div class="cor-reason">${cor.razon}</div>
+      ${hitsHtml}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// PREDICCIONES
+// ═══════════════════════════════════════
+const LSM={get:k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+let preds=LSM.get('mon_preds')||[];
+function savePreds(){ LSM.set('mon_preds',preds); }
+
+function savePred(){
+  const sorteo=document.getElementById('pr-sorteo').value;
+  const fecha=document.getElementById('pr-fecha').value;
+  if(!fecha){alert('Selecciona la fecha');return;}
+  const numVal=document.getElementById('pnum').value.trim();
+  if(!numVal||numVal.length>3){alert('Ingresa un número de 1 a 3 dígitos');return;}
+  const num=fmt(parseInt(numVal));
+  const nota=document.getElementById('pr-nota').value.trim();
+  preds.unshift({id:Date.now(),sorteo,fecha,num,nota,status:'pendiente',resultado:'',premio:''});
+  savePreds();
+  document.getElementById('pnum').value='';
+  document.getElementById('pr-nota').value='';
+  renderPredicciones();
+  alert('Predicción guardada para '+fecha+' · '+sorteo);
+}
+function deletePred(id){
+  if(!confirm('Eliminar predicción?'))return;
+  preds=preds.filter(p=>p.id!==id);
+  savePreds();renderPredicciones();
+}
+function verificarPred(id){
+  const pred=preds.find(p=>p.id===id);
+  if(!pred)return;
+  // Try auto-match from draws2026
+  const draw=draws2026.find(d=>d.f===pred.fecha);
+  let res=null;
+  if(draw){
+    const map={Mediodía:'med',Tarde:'tar',Noche:'noc'};
+    res=fmt(draw[map[pred.sorteo]||'med']);
+  }
+  if(!res){
+    res=prompt('No encontré el sorteo del '+pred.fecha+'.\nIngresa el número que salió (ej: 022):');
+    if(!res)return;
+    res=fmt(parseInt(res));
+  }
+  pred.resultado=res;
+  pred.status=res===pred.num?'acierto':'fallo';
+  pred.premio=pred.status==='acierto'?'65.000 ₡':'';
+  savePreds();renderPredicciones();
+}
+
+function renderPredicciones(){
+  const isAdmin=currentUser==='admin';
+  const f=document.getElementById('predFormBox');
+  if(f) f.style.display=isAdmin?'block':'none';
+  const di=document.getElementById('pr-fecha');
+  if(di&&!di.value)di.value=new Date().toISOString().split('T')[0];
+  const list=document.getElementById('predList');
+  if(!list)return;
+  if(!preds.length){
+    list.innerHTML='<div style="color:var(--text2);font-size:11px;letter-spacing:1px;padding:24px;text-align:center;line-height:1.8">Sin predicciones aún.<br>Registra antes del sorteo y demuestra tus aciertos.</div>';
+    ['pr-ac','pr-pe','pr-pct'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=id==='pr-pct'?'--%':'0'; });
+    return;
+  }
+  const ac=preds.filter(p=>p.status==='acierto').length;
+  const fa=preds.filter(p=>p.status==='fallo').length;
+  const pe=preds.filter(p=>p.status==='pendiente').length;
+  const tot=ac+fa;
+  const pct=tot?Math.round((ac/tot)*100):null;
+  document.getElementById('pr-ac').textContent=ac;
+  document.getElementById('pr-pe').textContent=pe;
+  document.getElementById('pr-pct').textContent=pct!==null?pct+'%':'--%';
+  list.innerHTML=preds.map(pred=>{
+    const sl=pred.status==='acierto'?'✅ ACERTÓ':pred.status==='fallo'?'❌ FALLÓ':'⏳ PENDIENTE';
+    const sorteoColor=pred.sorteo==='Mediodía'?'var(--blue)':pred.sorteo==='Tarde'?'var(--purple)':'var(--pink)';
+    const resStr=pred.resultado?`<div style="margin-top:6px;font-size:9px;color:var(--text2);letter-spacing:1px">Resultado: <span style="font-family:'Russo One',sans-serif;color:${pred.status==='acierto'?'var(--green)':'var(--text2)'}">${pred.resultado}</span>${pred.premio?` · <span style="color:var(--gold)">${pred.premio}</span>`:''}</div>`:'';
+    const adminBtns=isAdmin?`<div style="display:flex;gap:8px;margin-top:10px">${pred.status==='pendiente'?`<button class="btn-sec" onclick="verificarPred(${pred.id})">VERIFICAR</button>`:''}<button class="btn-del" onclick="deletePred(${pred.id})">ELIMINAR</button></div>`:'';
+    return `<div class="pred-card ${pred.status}">
+      <div class="pred-header">
+        <div>
+          <span style="font-size:11px;letter-spacing:2px;color:var(--text)">${pred.fecha}</span>
+          <span style="font-size:9px;color:${sorteoColor};margin-left:8px">· ${pred.sorteo}</span>
+        </div>
+        <span class="pred-status ${pred.status}">${sl}</span>
+      </div>
+      <div class="pred-nums"><div class="mchip ${pred.status==='acierto'?'hit':pred.status==='fallo'?'miss':'pending'}">${pred.num}</div></div>
+      ${pred.nota?`<div class="pred-nota">💡 ${pred.nota}</div>`:''}
+      ${resStr}${adminBtns}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// MIS NÚMEROS
+// ═══════════════════════════════════════
+function renderMisNums(){
+  const n26=allNums(draws2026), n25=allNums(draws2025);
+  const personal=[{num:22,label:'022',ganancia:'650.000 ₡ (2024)'},{num:15,label:'015',ganancia:'1.300.000 ₡ (2023)'},{num:2,label:'002',ganancia:'—'}];
+  const div=document.getElementById('misNumsContent');
+  if(!div)return;
+  div.innerHTML=personal.map(p=>{
+    const c26=n26.filter(x=>x===p.num).length;
+    const c25=n25.filter(x=>x===p.num).length;
+    const fechas26=draws2026.filter(d=>[d.med,d.tar,d.noc].includes(p.num)).map(d=>`${d.f}`);
+    const fechas25=draws2025.filter(d=>[d.med,d.tar,d.noc].includes(p.num)).map(d=>`${d.f}`).slice(-5);
+    return `<div class="box" style="border-color:rgba(251,191,36,.3)">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">
+        <div class="mchip personal" style="width:64px;height:64px;font-size:24px">${p.label}</div>
+        <div>
+          <div style="font-family:'Russo One',sans-serif;font-size:20px;color:var(--gold)">${p.label}</div>
+          ${p.ganancia!=='—'?`<div style="font-size:10px;color:var(--green);letter-spacing:1px">🏆 ${p.ganancia}</div>`:''}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div style="background:rgba(168,85,247,.07);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-family:'Russo One',sans-serif;font-size:28px;color:var(--purple)">${c25}</div>
+          <div style="font-size:8px;letter-spacing:2px;color:var(--text2)">VECES 2025</div>
+        </div>
+        <div style="background:rgba(168,85,247,.07);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-family:'Russo One',sans-serif;font-size:28px;color:var(--purple)">${c26}</div>
+          <div style="font-size:8px;letter-spacing:2px;color:var(--text2)">VECES 2026</div>
+        </div>
+      </div>
+      ${fechas26.length?`<div style="font-size:9px;color:var(--text2);letter-spacing:1px"><span style="color:var(--purple)">2026:</span> ${fechas26.join(', ')}</div>`:'<div style="font-size:9px;color:var(--text2)">No ha salido en 2026 aún.</div>'}
+      ${fechas25.length?`<div style="font-size:9px;color:var(--text2);letter-spacing:1px;margin-top:4px"><span style="color:var(--text2)">2025 (últimas):</span> ${fechas25.join(', ')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// AGENTE LOCAL
+// ═══════════════════════════════════════
+function quickQ(q){ document.getElementById('agentInp').value=q; sendAgent(); }
+function sendAgent(){
+  const inp=document.getElementById('agentInp');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  appendMsg('user',msg);
+  document.getElementById('sendBtn').disabled=true;
+  document.getElementById('typing').style.display='flex';
+  setTimeout(()=>{
+    appendMsg('agent',analyzeLocal(msg.toLowerCase()));
+    document.getElementById('sendBtn').disabled=false;
+    document.getElementById('typing').style.display='none';
+  },600);
+}
+function analyzeLocal(q){
+  const n26=allNums(draws2026), n25=allNums(draws2025);
+  const f26=freqMap(n26), f25=freqMap(n25);
+  const s26=sortedFreq(f26), s25=sortedFreq(f25);
+  const pref26=prefixFreq(n26,2).filter(([,c])=>c>=3);
+  const top5_26=s26.slice(0,5).map(([n,c])=>`${n}(${c}x)`).join(', ');
+  const top5_25=s25.slice(0,5).map(([n,c])=>`${n}(${c}x)`).join(', ');
+  const cold26=Object.entries(f26).filter(([,c])=>c===0).map(([n])=>n).slice(0,5).join(', ');
+  const coldPersonal=['022','015','002'].filter(p=>!(p in f26)||(f26[p]||0)===0);
+
+  if(q.includes('caliente')||q.includes('frecuente')||q.includes('2026')){
+    return `🔥 TOP 5 MÁS FRECUENTES 2026\n\n${s26.slice(0,10).map(([n,c])=>`${n}: ${c}x`).join('\n')}\n\n⚠️ El juego es aleatorio.`;
+  }
+  if(q.includes('patron')||q.includes('secuencia')||q.includes('familia')){
+    return `🔍 PATRONES MÁS ACTIVOS 2026\n\nFamilias de prefijo (XX_):\n${pref26.slice(0,8).map(([p,c])=>`${p}x: ${c} veces`).join('\n')}\n\nDestaca la familia 34x (6 veces) y 46x, 65x, 07x (5 veces cada una).\n\n⚠️ Los patrones son estadísticos, no predictivos.`;
+  }
+  if(q.includes('hoy')||q.includes('sugiere')||q.includes('numero para')){
+    const hot=s26[0][0];
+    const hotPref=pref26[0][0];
+    return `🎯 SUGERENCIA BASADA EN DATOS\n\nNúmero más caliente 2026: ${hot}\nFamilia más activa: ${hotPref}x (ej: ${hotPref}1, ${hotPref}4, ${hotPref}6)\n\nCorazonadas activas:\n• 022 / 015 / 002 (personales con historial de ganancias)\n• 011 (cumpleaños compañera/tía, 11 marzo)\n\n⚠️ Esto es análisis estadístico. El juego es completamente aleatorio.`;
+  }
+  if(q.includes('022')||q.includes('015')||q.includes('002')||q.includes('personal')){
+    return `💜 TUS NÚMEROS PERSONALES\n\n022: ${f25['022']||0}x en 2025 · ${f26['022']||0}x en 2026\n015: ${f25['015']||0}x en 2025 · ${f26['015']||0}x en 2026\n002: ${f25['002']||0}x en 2025 · ${f26['002']||0}x en 2026\n\nHISTORIAL GANADOR:\n🏆 022 → 650.000 ₡ (2024)\n🏆 015 → 1.300.000 ₡ (2023)\n\nNinguno ha salido en 2026 todavía — pueden estar "debiendo".`;
+  }
+  if(q.includes('primer')||q.includes('digito')){
+    const {d0}=digitFreqByPos(n26);
+    const sorted=Object.entries(d0).sort((a,b)=>b[1]-a[1]);
+    return `📊 PRIMER DÍGITO MÁS FRECUENTE 2026\n\n${sorted.map(([d,c])=>`${d}xx: ${c}x`).join('\n')}\n\nEl 7xx lidera con 24 apariciones, seguido por 3xx (23x) y 6xx (22x).`;
+  }
+  if(q.includes('2025')||q.includes('comparar')||q.includes('vs')){
+    return `📊 COMPARACIÓN 2025 vs 2026\n\nTop 5 en 2026: ${top5_26}\nTop 5 en 2025: ${top5_25}\n\n2026: ${draws2026.length} días registrados (${n26.length} sorteos)\n2025: ${draws2025.length} días registrados (${n25.length} sorteos)\n\nLos números en 2026 aún están lejos de la frecuencia del 2025 por el menor volumen de datos.`;
+  }
+  return `🤖 PUEDO ANALIZAR:\n\n• "números calientes 2026"\n• "patrones o secuencias"\n• "número para hoy"\n• "mis números personales"\n• "primer dígito más frecuente"\n• "comparar 2025 vs 2026"\n\nUsa los botones de acceso rápido arriba.`;
+}
+function appendMsg(role,text){
+  const w=document.getElementById('agentWin');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  d.innerHTML=`<div class="msg-lbl">${role==='agent'?'AGENTE MONAZOS':'TU'}</div><div class="msg-bubble">${text.replace(/</g,'&lt;')}</div>`;
+  w.appendChild(d);
+  w.scrollTop=w.scrollHeight;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('agentInp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAgent();}});
+});
+</script>
+</body>
+</html>
